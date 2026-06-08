@@ -95,9 +95,9 @@ def selection_sort(n, random_list):
         raw_list[min_i] = temp
     print(raw_list)
 
-# 3. Insertion Sort
+# 4. Insertion Sort
 def insertion_sort(n, random_list):
-    print('\n3. Insertion Sort')
+    print('\n4. Insertion Sort')
     # Time Complexity : O(n^2)
     # in each iteration the arr[i] is moved to -> j
     # such that, arr[j-1]<arr[j]<arr[j+1]
@@ -125,8 +125,143 @@ def insertion_sort(n, random_list):
 
     print(raw_list)
 
+# 5. Quick Sort
+def quick_sort(m, random_list):
+    print('\n5. Quick Sort')
+    # Time Complexity : O(n.logn) - O(n^2)
+    # Note: Use of RECURSION
+    # take a pivot element
+    # numbers lower to the pivot on its left
+    # numbers higher to the pivot on its right
+    # this is one recursion
+    # this happens for all elements on the left and right of pivot
+
+    raw_list = random_list
+
+    print('5.1 Simple Quick Sort')
+    def quicksort(raw_list):
+        if len(raw_list)<=1:
+            return raw_list
+        
+        pivot = raw_list[len(raw_list)//2] # mid point
+        left = [i for i in raw_list if i<pivot]
+        mid = [i for i in raw_list if i==pivot]
+        right = [i for i in raw_list if i>pivot]
+
+        return quicksort(left) + mid + quicksort(right)
+    
+    raw_list = quicksort(raw_list)
+    print(raw_list)
+    
+    # ------------------
+
+    print('5.2 Inplace Quick Sort')
+    # Note: Here consideration of pivot is different
+    # to the pivot in Simple Quick Sort.
+
+    # Always starts with the last element i.e pivot
+    # in an ith iteration, if x < pivot
+    # then arr[i]=x
+    # again if i+1 iteration if x < pivot
+    # then arr[i+1]=x
+    # at end of iteration arr[i+m+1] = pivot
+    # where, m is the number of elements
+    # that are less then pivot
+    # this is one recursion
+    # this happens for all elements on the left and right of partition
+    raw_list = random_list
+    def partition(raw_list, low, high):
+        pivot = raw_list[high]
+        i = low - 1
+
+        for j in range(low, high):
+            if raw_list[j] <= pivot:
+                i = i + 1
+
+                temp = raw_list[i]
+                raw_list[i] = raw_list[j]
+                raw_list[j] = temp
+        
+        temp = raw_list[i+1]
+        raw_list[i+1] = raw_list[high]
+        raw_list[high] = temp
+        return i + 1
+        
+    def inplace_quicksort(raw_list, low=0, high=None):
+        if high is None:
+            high = len(raw_list) - 1 # Index of the last element
+        
+        if low<high:
+            pivot_idx = partition(raw_list, low, high)
+            inplace_quicksort(raw_list, low, pivot_idx-1)
+            inplace_quicksort(raw_list, pivot_idx+1, high)
+    
+    inplace_quicksort(raw_list)
+    print(raw_list)
+
+# 6. Counting Sort
+def counting_sort(m, random_list):
+    print('\n6. Counting Sort')
+    # Time Complexity : O(n) - O(n+k) - O(n^2)
+
+    print('6.1 Simple Counting Sort')
+    # Given all values > 0
+    # An 0 list is created with the length of 
+    # max calue of the unsorted list
+    # for each index wrt the value of the list
+    # frequency is maintained
+    # and there is order as per frequency
+    # is re-generated
+
+    raw_list = random_list
+    max_val = max(raw_list)
+    count = [0]*(max_val+1)
+
+    for i in raw_list:
+        count[i] += 1
+    
+    raw_list=list()
+
+    for i,r in enumerate(count):
+        raw_list.extend([i]*r)
+    
+    print(raw_list)
+
+    print('6.2 Counting sort including -ver numbers')
+
+    def counting_sort_inc_negative(raw_list):
+        if not raw_list:
+            return raw_list
+
+        max_val = max(raw_list)
+        min_val = min(raw_list)
+        range_val = max_val - min_val + 1
+
+        count = [0] * range_val
+        output = [0] * len(raw_list)
+
+        # Count occurrences
+        for num in raw_list:
+            count[num - min_val] += 1
+
+        # Cumulative count
+        for i in range(1, len(count)):
+            count[i] += count[i - 1]
+
+        # Build output array (traverse in reverse for stability)
+        for num in reversed(raw_list):
+            output[count[num - min_val] - 1] = num
+            count[num - min_val] -= 1
+
+        return output
+    
+    raw_list = counting_sort_inc_negative(raw_list)
+    print(raw_list)
+
 if __name__=='__main__':
     minval(n, random_list)
     bubble_sort(n, random_list)
     selection_sort(n, random_list)
     insertion_sort(n, random_list)
+    quick_sort(n, random_list)
+    counting_sort(n, random_list)
